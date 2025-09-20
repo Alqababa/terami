@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حساب تكلفة الطعام للمطاعم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --background: #f5f7fa;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #1e4080);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--secondary);
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tab:hover {
+            background-color: #f0f5ff;
+            color: var(--primary);
+        }
+        
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            background-color: #f0f5ff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #234b8f;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f0f5ff;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        tr:hover {
+            background-color: #f9fbfe;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+        }
+        
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .col {
+            flex: 1;
+            padding: 0 10px;
+            min-width: 300px;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #f0f5ff, #e6eeff);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .summary-title {
+            font-size: 1rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+        
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .summary-percentage {
+            font-size: 1rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background-color: var(--success);
+            color: white;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 25px;
+        }
+        
+        .ingredient-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .col {
+                flex: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>نظام حساب تكلفة الطعام للمطاعم</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="exportBtn">
+                    <i class="fas fa-file-export"></i> تصدير إلى Google Sheets
+                </button>
+            </div>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="dashboard">لوحة التحكم</div>
+            <div class="nav-tab" data-tab="products">المنتجات الأساسية</div>
+            <div class="nav-tab" data-tab="dishes">الأطباق والوصفات</div>
+            <div class="nav-tab" data-tab="analysis">تحليل البيانات</div>
+            <div class="nav-tab" data-tab="new-dish">إضافة طبق جديد</div>
+        </div>
+        
+        <!-- لوحة التحكم -->
+        <div class="tab-content active" id="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">نظرة عامة على التكاليف والأرباح</h2>
+                    <span>اليوم: 20/09/2025</span>
+                </div>
+                
+                <div class="row">
+                    <div class="col">
+                        <div class="summary-box">
+                            <div class="summary-title">متوسط هامش الربح</div>
+                            <div class="summary-value">64.3%</div>
+                            <div class="summary-percentage">+2.4% من الشهر الماضي</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="summary-box">
+                            <div class="summary-title">إجمالي التكاليف اليوم</div>
+                            <div class="summary-value">€427.50</div>
+                            <div class="summary-percentage">-1.2% من أمس</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="summary-box">
+                            <div class="summary-title">الإيرادات المتوقعة</div>
+                            <div class="summary-value">€1,192.80</div>
+                            <div class="summary-percentage">+3.1% من أمس</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>الأطباق الأكثر ربحية</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الطبق</th>
+                            <th>التكلفة</th>
+                            <th>سعر البيع</th>
+                            <th>الربح</th>
+                            <th>هامش الربح</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ستيك اللحم المشوي</td>
+                            <td>€8.30</td>
+                            <td>€24.99</td>
+                            <td>€16.69</td>
+                            <td>66.8%</td>
+                        </tr>
+                        <tr>
+                            <td>معكرونة البولونيز</td>
+                            <td>€3.77</td>
+                            <td>€15.00</td>
+                            <td>€11.23</td>
+                            <td>74.9%</td>
+                        </tr>
+                        <tr>
+                            <td>سلطة السيزر</td>
+                            <td>€2.15</td>
+                            <td>€9.99</td>
+                            <td>€7.84</td>
+                            <td>78.5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- المنتجات الأساسية -->
+        <div class="tab-content" id="products">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">قائمة المنتجات الأساسية</h2>
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <i class="fas fa-plus"></i> إضافة منتج جديد
+                    </button>
+                </div>
+                
+                <div class="row">
+                    <div class="col">
+                        <h3>الخضروات</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>اسم المنتج</th>
+                                    <th>السعر</th>
+                                    <th>الوحدة</th>
+                                    <th>التكلفة/جرام</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>بصل</td>
+                                    <td>€1.60</td>
+                                    <td>كجم</td>
+                                    <td>€0.0016</td>
+                                </tr>
+                                <tr>
+                                    <td>جزر</td>
+                                    <td>€1.17</td>
+                                    <td>كجم</td>
+                                    <td>€0.0012</td>
+                                </tr>
+                                <tr>
+                                    <td>كرفس</td>
+                                    <td>€0.39</td>
+                                    <td>كجم</td>
+                                    <td>€0.0004</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="col">
+                        <h3>اللحوم</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>اسم المنتج</th>
+                                    <th>السعر</th>
+                                    <th>الوحدة</th>
+                                    <th>التكلفة/جرام</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <tdلحم مفروم</td>
+                                    <td>€6.50</td>
+                                    <td>كجم</td>
+                                    <td>€0.0065</td>
+                                </tr>
+                                <tr>
+                                    <td>صدور دجاج</td>
+                                    <td>€8.20</td>
+                                    <td>كجم</td>
+                                    <td>€0.0082</td>
+                                </tr>
+                                <tr>
+                                    <td>لحم ستيك</td>
+                                    <td>€15.80</td>
+                                    <td>كجم</td>
+                                    <td>€0.0158</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col">
+                        <h3>البهارات والتوابل</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>اسم المنتج</th>
+                                    <th>السعر</th>
+                                    <th>الوحدة</th>
+                                    <th>التكلفة/جرام</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>أوريجانو</td>
+                                    <td>€5.40</td>
+                                    <td>100جرام</td>
+                                    <td>€0.054</td>
+                                </tr>
+                                <tr>
+                                    <td>إكليل الجبل</td>
+                                    <td>€5.60</td>
+                                    <td>100جرام</td>
+                                    <td>€0.056</td>
+                                </tr>
+                                <tr>
+                                    <td>فلفل أسود</td>
+                                    <td>€5.60</td>
+                                    <td>100جرام</td>
+                                    <td>€0.056</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="col">
+                        <h3>منتجات أخرى</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>اسم المنتج</th>
+                                    <th>السعر</th>
+                                    <th>الوحدة</th>
+                                    <th>التكلفة/جرام</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>معكرونة</td>
+                                    <td>€2.00</td>
+                                    <td>كجم</td>
+                                    <td>€0.0020</td>
+                                </tr>
+                                <tr>
+                                    <td>صلصة طماطم</td>
+                                    <td>€3.75</td>
+                                    <td>500جرام</td>
+                                    <td>€0.0075</td>
+                                </tr>
+                                <tr>
+                                    <td>نبيذ أحمر</td>
+                                    <td>€3.89</td>
+                                    <td>زجاجة</td>
+                                    <td>€0.0156/مل</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- الأطباق والوصفات -->
+        <div class="tab-content" id="dishes">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">قائمة الأطباق والوصفات</h2>
+                    <div>
+                        <input type="text" placeholder="ابحث عن طبق..." style="width: 250px; margin-right: 10px;">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-search"></i> بحث
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="dish-details">
+                    <h3>معكرونة البولونيز</h3>
+                    <div class="row">
+                        <div class="col">
+                            <div class="summary-box">
+                                <div class="summary-title">سعر البيع (شامل الضريبة)</div>
+                                <div class="summary-value">€15.00</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="summary-box">
+                                <div class="summary-title">تكلفة الطعام</div>
+                                <div class="summary-value">€3.77</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="summary-box">
+                                <div class="summary-title">صافي الربح</div>
+                                <div class="summary-value">€8.23</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="summary-box">
+                                <div class="summary-title">هامش الربح</div>
+                                <div class="summary-value">31.43%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4>المكونات:</h4>
+                    <div class="ingredient-list">
+                        <div class="ingredient-item">
+                            <span>بصل (100 جرام)</span>
+                            <span>€0.16</span>
+                        </div>
+                        <div class="ingredient-item">
+                            <span>جزر (100 جرام)</span>
+                            <span>€0.12</span>
+                        </div>
+                        <div class="ingredient-item">
+                            <span>كرفس (100 جرام)</span>
+                            <span>€0.04</span>
+                        </div>
+                        <div class="ingredient-item">
+                            <span>لحم مفروم (500 جرام)</span>
+                            <span>€3.25</span>
+                        </div>
+                        <div class="ingredient-item">
+                            <span>صلصة طماطم (50 جرام)</span>
+                            <span>€0.19</span>
+                        </div>
+                        <div class="ingredient-item">
+                            <span>معكرونة (150 جرام)</span>
+                            <span>€0.30</span>
+                        </div>
+                        <div class="ingredient-item">
+                            <span>بهارات (10 جرام)</span>
+                            <span>€0.05</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- إضافة طبق جديد -->
+        <div class="tab-content" id="new-dish">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">إضافة طبق جديد</h2>
+                </div>
+                
+                <form id="newDishForm">
+                    <div class="form-group">
+                        <label for="dishName">اسم الطبق</label>
+                        <input type="text" id="dishName" required placeholder="أدخل اسم الطبق">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dishCategory">الفئة</label>
+                        <select id="dishCategory" required>
+                            <option value="">اختر الفئة</option>
+                            <option value="main">الطبق الرئيسي</option>
+                            <option value="appetizer">المقبلات</option>
+                            <option value="salad">السلطات</option>
+                            <option value="dessert">الحلويات</option>
+                            <option value="drink">المشروبات</option>
+                        </select>
+                    </div>
+                    
+                    <h3>المكونات</h3>
+                    <div class="ingredient-list">
+                        <div class="ingredient-item">
+                            <select>
+                                <option value="">اختر المكون</option>
+                                <option value="onion">بصل</option>
+                                <option value="carrot">جزر</option>
+                                <option value="meat">لحم مفروم</option>
+                            </select>
+                            <input type="number" placeholder="الكمية" style="width: 100px;">
+                            <select style="width: 100px;">
+                                <option value="g">جرام</option>
+                                <option value="kg">كجم</option>
+                                <option value="ml">مل</option>
+                                <option value="l">لتر</option>
+                            </select>
+                            <button class="btn btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> إضافة مكون
+                    </button>
+                    
+                    <div class="form-group">
+                        <label for="laborCost">تكلفة العمالة (€)</label>
+                        <input type="number" id="laborCost" step="0.01" placeholder="أدخل تكلفة العمالة">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="packagingCost">تكلفة التغليف (€)</label>
+                        <input type="number" id="packagingCost" step="0.01" placeholder="أدخل تكلفة التغليف">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="wastePercentage">نسبة الهدر (%)</label>
+                        <input type="number" id="wastePercentage" step="0.1" placeholder="أدخل نسبة الهدر">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sellingPrice">سعر البيع (€)</label>
+                        <input type="number" id="sellingPrice" step="0.01" placeholder="أدخل سعر البيع" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" style="margin-top: 20px;">
+                        <i class="fas fa-save"></i> حفظ الطبق
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- تحليل البيانات -->
+        <div class="tab-content" id="analysis">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">تحليل البيانات والتقارير</h2>
+                    <select style="width: 200px;">
+                        <option>آخر 7 أيام</option>
+                        <option>آخر 30 يومًا</option>
+                        <option>آخر 3 أشهر</option>
+                        <option>آخر سنة</option>
+                    </select>
+                </div>
+                
+                <div class="row">
+                    <div class="col">
+                        <h3>الأطباق الأكثر ربحية</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الطبق</th>
+                                    <th>الربح</th>
+                                    <th>هامش الربح</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>معكرونة البولونيز</td>
+                                    <td>€8.23</td>
+                                    <td>31.43%</td>
+                                </tr>
+                                <tr>
+                                    <td>ستيك اللحم</td>
+                                    <td>€16.69</td>
+                                    <td>66.8%</td>
+                                </tr>
+                                <tr>
+                                    <td>سلطة السيزر</td>
+                                    <td>€7.84</td>
+                                    <td>78.5%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="col">
+                        <h3>الأطباق الأقل ربحية</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الطبق</th>
+                                    <th>الربح</th>
+                                    <th>هامش الربح</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>شوربة الدجاج</td>
+                                    <td>€2.15</td>
+                                    <td>18.3%</td>
+                                </tr>
+                                <tr>
+                                    <td>ساندويتش البرجر</td>
+                                    <td>€3.40</td>
+                                    <td>22.1%</td>
+                                </tr>
+                                <tr>
+                                    <td>بطاطس مقلية</td>
+                                    <td>€1.80</td>
+                                    <td>25.7%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <h3>توزيع التكاليف حسب الفئة</h3>
+                <div class="chart-container">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 نظام حساب تكلفة الطعام للمطاعم. جميع الحقوق محفوظة.</p>
+        </div>
+    </div>
+
+    <script>
+        // تبويب التنقل
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // إزالة النشاط من جميع الألسنة
+                document.querySelectorAll('.nav-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // إخفاء جميع محتويات الألسنة
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // إضافة النشاط إلى اللسان المحدد
+                tab.classList.add('active');
+                
+                // إظهار محتوى اللسان المحدد
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // محاكاة بيانات الرسم البياني
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('costChart').getContext('2d');
+            
+            // رسم بياني مبسط (بدون استخدام مكتبة Chart.js)
+            const chart = document.getElementById('costChart');
+            chart.innerHTML = `
+                <div style="display: flex; height: 100%; align-items: flex-end; justify-content: space-around; padding: 0 20px;">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div style="width: 40px; background: #2c5aa0; height: 180px; margin-bottom: 10px;"></div>
+                        <span>لحوم</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div style="width: 40px; background: #28a745; height: 130px; margin-bottom: 10px;"></div>
+                        <span>خضروات</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div style="width: 40px; background: #ffc107; height: 100px; margin-bottom: 10px;"></div>
+                        <span>بهارات</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div style="width: 40px; background: #dc3545; height: 80px; margin-bottom: 10px;"></div>
+                        <span>منتجات أخرى</span>
+                    </div>
+                </div>
+            `;
+            
+            // محاكاة تصدير إلى Google Sheets
+            document.getElementById('exportBtn').addEventListener('click', function() {
+                alert('جاري تصدير البيانات إلى Google Sheets...');
+                // هنا سيتم إضافة كود التصدير الفعلي
+            });
+        });
+    </script>
+</body>
+</html>
